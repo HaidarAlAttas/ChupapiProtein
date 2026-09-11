@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Yed n Yib Protein Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<!-- ADMIN NAVBAR -->
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="index.html">⚙️ Admin Panel</a>
+        <div class="d-flex gap-2 align-items-center">
+            <a href="products.html" class="btn btn-outline-warning btn-sm">📦 Products</a>
+            <a href="../index.html" class="btn btn-outline-light btn-sm">🏠 Store</a>
+            <button class="btn btn-danger btn-sm" onclick="adminLogout()">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5 mb-5">
+    <h2 class="section-heading mb-1">Dashboard</h2>
+    <p class="text-muted mb-4">Overview of your store</p>
+
+    <!-- STATS CARDS -->
+    <div class="row g-4 mb-5">
+        <div class="col-sm-6 col-lg-3">
+            <div class="bg-white rounded-3 shadow-sm p-4 text-center">
+                <div style="font-size:2rem;">📦</div>
+                <div id="stat-products" class="fw-bold fs-2 mt-1">...</div>
+                <div class="text-muted small">Total Products</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="bg-white rounded-3 shadow-sm p-4 text-center">
+                <div style="font-size:2rem;">🛒</div>
+                <div id="stat-orders" class="fw-bold fs-2 mt-1">...</div>
+                <div class="text-muted small">Total Orders</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="bg-white rounded-3 shadow-sm p-4 text-center">
+                <div style="font-size:2rem;">💰</div>
+                <div class="fw-bold fs-4 mt-1 text-success">RM <span id="stat-revenue">...</span></div>
+                <div class="text-muted small">Total Revenue</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="bg-white rounded-3 shadow-sm p-4 text-center">
+                <div style="font-size:2rem;">👤</div>
+                <div id="stat-users" class="fw-bold fs-2 mt-1">...</div>
+                <div class="text-muted small">Registered Users</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECENT ORDERS -->
+    <h4 class="fw-bold mb-3">📋 Recent Orders</h4>
+    <div class="bg-white rounded-3 shadow-sm p-4">
+        <div id="recent-orders">
+            <div class="text-center py-3 text-muted">Loading...</div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    &copy; 2025 <span>Yed n Yib Admin Panel</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Verify admin session on load
+document.addEventListener('DOMContentLoaded', () => {
+    fetch('../php/admin_check.php')
+        .then(res => res.json())
+        .then(data => {
+            if (!data.isAdmin) {
+                alert('Access denied. Admins only.');
+                window.location.href = '../login.html';
+            } else {
+                loadDashboard();
+            }
+        })
+        .catch(() => {
+            window.location.href = '../login.html';
+        });
+});
+
+function loadDashboard() {
+    fetch('../php/admin_stats.php')
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('stat-products').textContent = data.products || 0;
+            document.getElementById('stat-orders').textContent   = data.orders   || 0;
+            document.getElementById('stat-revenue').textContent  = parseFloat(data.revenue || 0).toFixed(2);
+            document.getElementById('stat-users').textContent    = data.users    || 0;
+        });
+
+    fetch('../php/admin_orders.php')
+        .then(res => res.json())
+        .then(orders => {
+            const container = document.getElementById('recent-orders');
+            if (!orders.length) {
+                container.innerHTML = '<p class="text-muted text-center">No orders yet.</p>';
+                return;
+            }
+            let html = `<div class="table-responsive">
+                <table class="table table-hover admin-table">
+                <thead><tr>
+                    <th>#</th><th>User</th><th>Total</th><th>Status</th><th>Date</th>
+                </tr></thead><tbody>`;
+            orders.slice(0, 10).forEach(o => {
+                html += `<tr>
+                    <td>${o.id}</td>
+                    <td>${o.username || 'N/A'}</td>
+                    <td class="text-success fw-bold">RM ${parseFloat(o.total).toFixed(2)}</td>
+                    <td><span class="badge bg-success">${o.status}</span></td>
+                    <td>${new Date(o.order_date).toLocaleDateString()}</td>
+                </tr>`;
+            });
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        });
+}
+
+function adminLogout() {
+    fetch('../php/logout.php').then(() => window.location.href = '../login.html');
+}
+</script>
+</body>
+</html>

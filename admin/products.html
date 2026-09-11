@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products | Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<!-- ADMIN NAVBAR -->
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="index.html">⚙️ Admin Panel</a>
+        <div class="d-flex gap-2 align-items-center">
+            <a href="index.html" class="btn btn-outline-light btn-sm">📊 Dashboard</a>
+            <a href="../index.html" class="btn btn-outline-secondary btn-sm">🏠 Store</a>
+            <button class="btn btn-danger btn-sm" onclick="adminLogout()">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-heading mb-0">📦 Manage Products</h2>
+        <button class="btn btn-primary fw-bold" data-bs-toggle="modal" data-bs-target="#addModal">
+            + Add Product
+        </button>
+    </div>
+
+    <div id="alert-box"></div>
+
+    <div class="bg-white rounded-3 shadow-sm p-3">
+        <div class="table-responsive">
+            <table class="table table-hover admin-table mb-0" id="product-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Brand</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="product-tbody">
+                    <tr><td colspan="5" class="text-center py-4 text-muted">Loading products...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ADD PRODUCT MODAL -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Add New Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="add-alert"></div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Product Name</label>
+                    <input id="add-name" class="form-control" placeholder="e.g. Whey Protein">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Brand</label>
+                    <input id="add-brand" class="form-control" placeholder="e.g. USN">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Price (RM)</label>
+                    <input id="add-price" class="form-control" type="number" step="0.01" placeholder="e.g. 59.90">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Image path</label>
+                    <input id="add-image" class="form-control" placeholder="images/product.jpg">
+                    <div class="form-text">Must match a file in the images/ folder.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea id="add-description" class="form-control" rows="3" placeholder="Short product description"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary fw-bold" onclick="addProduct()">Add Product</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT PRODUCT MODAL -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Edit Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="edit-alert"></div>
+                <input type="hidden" id="edit-id">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Product Name</label>
+                    <input id="edit-name" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Brand</label>
+                    <input id="edit-brand" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Price (RM)</label>
+                    <input id="edit-price" class="form-control" type="number" step="0.01">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Image path</label>
+                    <input id="edit-image" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea id="edit-description" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-success fw-bold" onclick="saveEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    &copy; 2025 <span>Yed n Yib Admin Panel</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Verify admin on load
+document.addEventListener('DOMContentLoaded', () => {
+    fetch('../php/admin_check.php')
+        .then(res => res.json())
+        .then(data => {
+            if (!data.isAdmin) {
+                alert('Access denied. Admins only.');
+                window.location.href = '../login.html';
+            } else {
+                loadProducts();
+            }
+        })
+        .catch(() => window.location.href = '../login.html');
+});
+
+function showAlert(containerId, msg, type = 'danger') {
+    document.getElementById(containerId).innerHTML =
+        `<div class="alert alert-${type} py-2">${msg}</div>`;
+}
+
+function loadProducts() {
+    fetch('../php/get_products.php')
+        .then(res => res.json())
+        .then(products => {
+            const tbody = document.getElementById('product-tbody');
+            if (!products.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No products found.</td></tr>';
+                return;
+            }
+            let html = '';
+            products.forEach(p => {
+                html += `<tr>
+                    <td><img src="../${p.image}" alt="${p.name}"></td>
+                    <td class="fw-semibold">${p.name}</td>
+                    <td>${p.brand}</td>
+                    <td class="text-success fw-bold">RM ${parseFloat(p.price).toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="openEdit(${JSON.stringify(p).replace(/"/g,'&quot;')})">✏️ Edit</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${p.id}, '${p.name}')">🗑️ Delete</button>
+                    </td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        })
+        .catch(() => {
+            document.getElementById('product-tbody').innerHTML =
+                '<tr><td colspan="5" class="text-center text-danger">Error loading products.</td></tr>';
+        });
+}
+
+function addProduct() {
+    const data = {
+        name:        document.getElementById('add-name').value.trim(),
+        brand:       document.getElementById('add-brand').value.trim(),
+        price:       document.getElementById('add-price').value,
+        image:       document.getElementById('add-image').value.trim(),
+        description: document.getElementById('add-description').value.trim()
+    };
+
+    if (!data.name || !data.brand || !data.price) {
+        showAlert('add-alert', 'Name, brand and price are required.');
+        return;
+    }
+
+    fetch('../php/admin_add_product.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(resp => {
+        if (resp.status === 'success') {
+            bootstrap.Modal.getInstance(document.getElementById('addModal')).hide();
+            showAlert('alert-box', '✅ Product added successfully!', 'success');
+            loadProducts();
+        } else {
+            showAlert('add-alert', 'Failed to add product: ' + (resp.message || ''));
+        }
+    })
+    .catch(() => showAlert('add-alert', 'Server error. Try again.'));
+}
+
+function openEdit(product) {
+    document.getElementById('edit-id').value          = product.id;
+    document.getElementById('edit-name').value        = product.name;
+    document.getElementById('edit-brand').value       = product.brand;
+    document.getElementById('edit-price').value       = product.price;
+    document.getElementById('edit-image').value       = product.image;
+    document.getElementById('edit-description').value = product.description || '';
+    document.getElementById('edit-alert').innerHTML   = '';
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+
+function saveEdit() {
+    const data = {
+        id:          document.getElementById('edit-id').value,
+        name:        document.getElementById('edit-name').value.trim(),
+        brand:       document.getElementById('edit-brand').value.trim(),
+        price:       document.getElementById('edit-price').value,
+        image:       document.getElementById('edit-image').value.trim(),
+        description: document.getElementById('edit-description').value.trim()
+    };
+
+    if (!data.name || !data.brand || !data.price) {
+        showAlert('edit-alert', 'Name, brand and price are required.');
+        return;
+    }
+
+    fetch('../php/admin_edit_product.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(resp => {
+        if (resp.status === 'success') {
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+            showAlert('alert-box', '✅ Product updated successfully!', 'success');
+            loadProducts();
+        } else {
+            showAlert('edit-alert', 'Failed to update: ' + (resp.message || ''));
+        }
+    })
+    .catch(() => showAlert('edit-alert', 'Server error. Try again.'));
+}
+
+function deleteProduct(id, name) {
+    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+
+    fetch('../php/admin_delete_product.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+    })
+    .then(res => res.json())
+    .then(resp => {
+        if (resp.status === 'success') {
+            showAlert('alert-box', '✅ Product deleted.', 'success');
+            loadProducts();
+        } else {
+            showAlert('alert-box', 'Failed to delete product.');
+        }
+    })
+    .catch(() => showAlert('alert-box', 'Server error.'));
+}
+
+function adminLogout() {
+    fetch('../php/logout.php').then(() => window.location.href = '../login.html');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yed n Yib Protein Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">🏋️ Yed n Yib <span class="text-warning">Protein</span></a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="ms-auto d-flex align-items-center gap-3 mt-2 mt-lg-0">
+                <span id="user-box" class="text-white-50 small"></span>
+                <a href="cart.html" class="btn btn-outline-light btn-sm px-3">🛒 Cart</a>
+                <a href="history.html" class="btn btn-outline-secondary btn-sm px-3">📜 Orders</a>
+                <a href="login.html" id="login-btn" class="btn btn-warning btn-sm px-3 fw-bold">Login</a>
+                <button onclick="logout()" id="logout-btn" class="btn btn-danger btn-sm" style="display:none;">Logout</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO BANNER -->
+<div class="bg-dark text-white py-4 mb-4" style="background: linear-gradient(135deg, #1a1a2e, #16213e) !important;">
+    <div class="container text-center">
+        <h1 class="fw-bold display-5 mb-1">💪 Fuel Your Gains</h1>
+        <p class="text-white-50 mb-0">Premium supplements at the best prices</p>
+    </div>
+</div>
+
+<!-- PRODUCT LIST -->
+<div class="container mb-5">
+    <h2 class="section-heading mb-4">Available Products</h2>
+    <div id="product-list" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    &copy; 2025 <span>Yed n Yib Protein Store</span>. All rights reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
