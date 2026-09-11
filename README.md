@@ -5,3 +5,4 @@ Group Name: ChupapiProtein
 Group Members:
 
 1.  Syed Muhammad Haidar bin Syed Ali Alattas (BSW01086687)
+2.  Ahmad Afif Din Bin Sazimi (BSW01086639)
