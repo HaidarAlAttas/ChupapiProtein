@@ -6,3 +6,4 @@ Group Members:
 
 1.  Syed Muhammad Haidar bin Syed Ali Alattas (BSW01086687)
 2.  Ahmad Afif Din Bin Sazimi (BSW01086639)
+3.  Muhammad Thayyib bin Mohd Khairi (BSW01086551)
