@@ -2,6 +2,10 @@ CSEB5223 Software Construction & Methods Semester 1 2026/2027 Lab
 
 Group Name: ChupapiProtein
 
+Description:
+
+Online Local Mart System selling protein for athlete and bodybuilders
+
 Group Members:
 
 1.  Syed Muhammad Haidar bin Syed Ali Alattas (BSW01086687)
