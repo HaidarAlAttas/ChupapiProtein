@@ -22,7 +22,10 @@ async function requestHealth() {
     const response = await apiClient.get('/health');
     return { data: response.data, message: '' };
   } catch (requestError) {
-    return { data: requestError.response?.data ?? null, message: getErrorMessage(requestError) };
+    const data = requestError.response?.data;
+    // The API answered with its own status (e.g. database down): show that instead
+    if (data?.app) return { data, message: '' };
+    return { data: null, message: getErrorMessage(requestError) };
   }
 }
 
