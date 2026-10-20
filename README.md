@@ -135,4 +135,4 @@ Every file starts with a short comment saying what it does and who wrote it.
 | `could not find driver` | Enable `pdo_pgsql` and `pgsql` in `php.ini`, then restart the terminal |
 | Health check says database not connected | Check `DB_*` values in `backend/.env` and that PostgreSQL is running |
 | React page says "Cannot reach the API" | Run `php artisan serve` in `backend/` |
-| CORS error in the browser console | Make sure `FRONTEND_URL` in `backend/.env` matches the address of the React app |
+| React says "Cannot reach the API" but `/api/health` works | Stop and restart `npm run dev` (it forwards `/api` to Laravel, see `frontend/vite.config.js`) |
