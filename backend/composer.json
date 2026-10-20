@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "chupapiprotein/backend",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "ChupapiProtein online supplement store - Laravel REST API (CSEB5223 Group 01B).",
+    "keywords": ["laravel", "api", "chupapiprotein"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
