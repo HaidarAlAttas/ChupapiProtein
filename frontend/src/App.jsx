@@ -1,122 +1,51 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+/**
+ * App.jsx – app shell: navigation bar, page routes and footer.
+ *
+ * Each member plugs their module in by adding ONE import, ONE <NavLink> and
+ * ONE <Route> in their own marked line below. Do not edit other members' lines.
+ *
+ * Author: Syed Muhammad Haidar
+ */
+import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import HomePage from './pages/home-page';
+import NotFoundPage from './pages/not-found-page';
+// --- Category (Haidar): import CategoryPage from './pages/category-page';
+// --- Product (Afif): import ProductPage from './pages/product-page';
+// --- Customer (Rayyan): import CustomerPage from './pages/customer-page';
+// --- Inventory (Thayyib): import InventoryPage from './pages/inventory-page';
 
-function App() {
-  const [count, setCount] = useState(0)
+const CURRENT_YEAR = new Date().getFullYear();
 
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <BrowserRouter>
+      <header className="site-header">
+        <div className="container header-inner">
+          <NavLink to="/" className="brand">ChupapiProtein</NavLink>
+          <nav className="main-nav" aria-label="Main navigation">
+            <NavLink to="/" end>Home</NavLink>
+            {/* --- Category (Haidar):   <NavLink to="/admin/categories">Categories</NavLink> */}
+            {/* --- Product (Afif):      <NavLink to="/admin/products">Products</NavLink> */}
+            {/* --- Customer (Rayyan):   <NavLink to="/admin/customers">Customers</NavLink> */}
+            {/* --- Inventory (Thayyib): <NavLink to="/admin/inventory">Inventory</NavLink> */}
+          </nav>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
+      <main className="container page">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          {/* --- Category (Haidar):   <Route path="/admin/categories" element={<CategoryPage />} /> */}
+          {/* --- Product (Afif):      <Route path="/admin/products" element={<ProductPage />} /> */}
+          {/* --- Customer (Rayyan):   <Route path="/admin/customers" element={<CustomerPage />} /> */}
+          {/* --- Inventory (Thayyib): <Route path="/admin/inventory" element={<InventoryPage />} /> */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <footer className="site-footer">
+        &copy; {CURRENT_YEAR} <span>ChupapiProtein</span> &middot; CSEB5223 Group 01B
+      </footer>
+    </BrowserRouter>
+  );
 }
-
-export default App
