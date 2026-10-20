@@ -20,7 +20,11 @@ return [
         explode(',', env('FRONTEND_URL', 'http://localhost:5173,http://127.0.0.1:5173'))
     )),
 
-    'allowed_origins_patterns' => [],
+    // Also allow the React dev server on ANY local port (Vite moves to 5174, 5175...
+    // when 5173 is busy), so local development never gets blocked.
+    'allowed_origins_patterns' => [
+        '#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#',
+    ],
 
     'allowed_headers' => ['*'],
 
