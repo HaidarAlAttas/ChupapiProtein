@@ -10,7 +10,7 @@ import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/home-page';
 import NotFoundPage from './pages/not-found-page';
 import CustomerPage from './pages/customer-pages';
-// --- Category (Haidar): import CategoryPage from './pages/category-page';
+import CategoryPage from './pages/category-page'; // --- Category (Haidar)
 // --- Product (Afif): import ProductPage from './pages/product-page';
 // --- Customer (Thayyib): import CustomerPage from './pages/customer-page';
 // --- Inventory (Rayyan): import InventoryPage from './pages/inventory-page';
@@ -25,9 +25,9 @@ export default function App() {
           <NavLink to="/" className="brand">ChupapiProtein</NavLink>
           <nav className="main-nav" aria-label="Main navigation">
             <NavLink to="/" end>Home</NavLink>
-            {/* --- Category (Haidar):   <NavLink to="/admin/categories">Categories</NavLink> */}
+            <NavLink to="/admin/categories">Categories</NavLink> {/* --- Category (Haidar) */}
             {/* --- Product (Afif):      <NavLink to="/admin/products">Products</NavLink> */}
-          <NavLink to="/admin/customers">Customers</NavLink>
+            <NavLink to="/admin/customers">Customers</NavLink>
             {/* --- Inventory (Rayyan): <NavLink to="/admin/inventory">Inventory</NavLink> */}
           </nav>
         </div>
@@ -36,7 +36,7 @@ export default function App() {
       <main className="container page">
         <Routes>
           <Route path="/" element={<HomePage />} />
-          {/* --- Category (Haidar):   <Route path="/admin/categories" element={<CategoryPage />} /> */}
+          <Route path="/admin/categories" element={<CategoryPage />} /> {/* --- Category (Haidar) */}
           {/* --- Product (Afif):      <Route path="/admin/products" element={<ProductPage />} /> */}
           <Route path="/admin/customers" element={<CustomerPage />} />
           {/* --- Inventory (Rayyan): <Route path="/admin/inventory" element={<InventoryPage />} /> */}

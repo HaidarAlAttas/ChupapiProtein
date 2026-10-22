@@ -12,6 +12,7 @@
 | otherwise the word "search" is treated as an {id}.
 */
 
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\CustomerController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('health', HealthController::class);
 
 // --- Category (Haidar) ---
+Route::get('categories/search', [CategoryController::class, 'search']);
+Route::apiResource('categories', CategoryController::class)->where(['category' => '[0-9]+']);
 
 // --- Product (Afif) ---
 
