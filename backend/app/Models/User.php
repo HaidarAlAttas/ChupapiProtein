@@ -12,21 +12,31 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
+
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = [
+        'name', 'email', 'password',
+        'role', 'phone', 'shipping_address',
+    ];
+
+     protected $hidden = ['password', 'remember_token'];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+    public function getPhone(): ?string { return $this->phone; }
+    public function setPhone(?string $phone): void { $this->phone = $phone; }
+
+    public function getShippingAddress(): ?string { return $this->shipping_address; }
+    public function setShippingAddress(?string $address): void
+    {
+        $this->shipping_address = $address;
     }
 }
