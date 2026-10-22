@@ -105,3 +105,17 @@ input:focus, textarea:focus, select:focus { outline: 2px solid rgba(230, 57, 70,
 .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--color-border); vertical-align: middle; }
 .data-table tr:hover td { background: #fafbfc; }
 .data-table .actions { white-space: nowrap; display: flex; gap: 6px; }
+
+/* ---------- shared extras: validation, highlights, dialogs (added with the Category module) ---------- */
+.field-error { color: var(--color-fail); font-size: 0.85rem; font-weight: 600; }
+.row-highlight td { background: var(--color-ok-bg) !important; }
+.row-changed td { background: var(--color-warn-bg); }
+.empty-row { text-align: center; color: var(--color-muted); padding: 24px !important; }
+.capitalize { text-transform: capitalize; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(26, 26, 46, 0.55); display: flex;
+  align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.modal { background: var(--color-surface); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 480px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+.details-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.details-table th { text-align: left; width: 32%; padding: 8px 10px; background: #f3f5f8; border-bottom: 1px solid var(--color-border); }
+.details-table td { padding: 8px 10px; border-bottom: 1px solid var(--color-border); }

@@ -15,13 +15,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Test user (only created once, so db:seed can be run again safely)
+        if (!User::where('email', 'test@example.com')->exists()) {
+            User::factory()->create([
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+            ]);
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-        
+        // --- Each member adds ONE line for their module's seeder below ---
+        $this->call(CategorySeeder::class); // Category (Haidar)
+
         $this->call(CustomerSeeder::class);   // <- your line
 
     }
