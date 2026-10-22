@@ -26,7 +26,5 @@ class DatabaseSeeder extends Seeder
         // --- Each member adds ONE line for their module's seeder below ---
         $this->call(CategorySeeder::class); // Category (Haidar)
 
-        $this->call(CustomerSeeder::class);   // <- your line
-
     }
 }
