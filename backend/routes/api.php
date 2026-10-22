@@ -13,6 +13,7 @@
 */
 
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\CustomerController;
 use Illuminate\Support\Facades\Route;
 
 // --- Project skeleton (Haidar) ---
@@ -22,6 +23,9 @@ Route::get('health', HealthController::class);
 
 // --- Product (Afif) ---
 
-// --- Customer (Rayyan) ---
+// --- Customer (Thayyib) ---
+Route::get('customers/search', [CustomerController::class, 'search']);
+Route::apiResource('customers', CustomerController::class);
 
-// --- Inventory (Thayyib) ---
+
+// --- Inventory (Rayyan) ---
