@@ -15,6 +15,7 @@
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\InventoryController;
 use Illuminate\Support\Facades\Route;
 
 // --- Project skeleton (Haidar) ---
@@ -32,3 +33,7 @@ Route::apiResource('customers', CustomerController::class);
 
 
 // --- Inventory (Rayyan) ---
+Route::get('inventories/search', [InventoryController::class, 'search']);
+Route::get('inventories/product-options', [InventoryController::class, 'productOptions']);
+Route::post('inventories/{inventory}/restock', [InventoryController::class, 'restock'])->where('inventory', '[0-9]+');
+Route::apiResource('inventories', InventoryController::class)->where(['inventory' => '[0-9]+']);
