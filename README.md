@@ -125,8 +125,28 @@ Every file starts with a short comment saying what it does and who wrote it.
 | Project skeleton | Haidar | `GET /api/health` | `/` |
 | Category | Haidar | `/api/categories` | `/admin/categories` |
 | Product | Afif | `/api/products` | `/admin/products` |
-| Customer | Rayyan | `/api/customers` | `/admin/customers` |
-| Inventory | Thayyib | `/api/inventories` | `/admin/inventory` |
+| Customer | Thayyib | `/api/customers` | `/admin/customers` |
+| Inventory | Rayyan | `/api/inventories` | `/admin/inventory` |
+
+### Inventory module (Rayyan) – UC-11 Manage Inventory Levels
+
+Admins keep track of how many units of each product are in stock. A product counts as
+**LOW STOCK** when its quantity is at or below its low stock threshold.
+
+| Function | How it works |
+|---|---|
+| Create | Choose a product from the drop-down (loaded from `GET /api/inventories/product-options`, which also marks products that already have stock), enter quantity and threshold → `POST /api/inventories` |
+| Search | Product name, brand or stock ID keyword, and/or a **Low stock only** checkbox → `GET /api/inventories/search?keyword=whey&low_stock_only=1`; shows a "No stock record found" message when nothing matches |
+| Edit | Edit button fills the form → `PUT /api/inventories/{id}`; a Before / After table shows what changed |
+| Delete | Delete button shows every attribute in a confirm box → `DELETE /api/inventories/{id}` (the product itself is kept) |
+| Display | Table of all stock records with a red LOW STOCK label → `GET /api/inventories` |
+| Restock | Restock button asks how many units arrived → `POST /api/inventories/{id}/restock` with `{ "amount": 10 }` |
+
+- Table `inventories`: `product_id` (one record per product, deleted with its product), `quantity`, `low_stock_threshold` (default 5).
+- `Inventory` model methods from the class diagram: `restock()`, `decrementStock()` (for checkout later, never goes below 0) and `isLowStock()`.
+- Validation: whole numbers from 0 to 100,000; a product cannot get a second stock record; restock amount must be at least 1.
+- Sample data: `php artisan db:seed --class=InventorySeeder` (run after the Product seeder).
+- Tests: `php artisan test --filter=InventoryApiTest`
 
 ## Troubleshooting
 

@@ -13,7 +13,7 @@ import CustomerPage from './pages/customer-pages';
 import CategoryPage from './pages/category-page'; // --- Category (Haidar)
 // --- Product (Afif): import ProductPage from './pages/product-page';
 // --- Customer (Thayyib): import CustomerPage from './pages/customer-page';
-// --- Inventory (Rayyan): import InventoryPage from './pages/inventory-page';
+import InventoryPage from './pages/inventory-page'; // --- Inventory (Rayyan)
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -28,7 +28,7 @@ export default function App() {
             <NavLink to="/admin/categories">Categories</NavLink> {/* --- Category (Haidar) */}
             {/* --- Product (Afif):      <NavLink to="/admin/products">Products</NavLink> */}
             <NavLink to="/admin/customers">Customers</NavLink>
-            {/* --- Inventory (Rayyan): <NavLink to="/admin/inventory">Inventory</NavLink> */}
+            <NavLink to="/admin/inventory">Inventory</NavLink> {/* --- Inventory (Rayyan) */}
           </nav>
         </div>
       </header>
@@ -39,7 +39,7 @@ export default function App() {
           <Route path="/admin/categories" element={<CategoryPage />} /> {/* --- Category (Haidar) */}
           {/* --- Product (Afif):      <Route path="/admin/products" element={<ProductPage />} /> */}
           <Route path="/admin/customers" element={<CustomerPage />} />
-          {/* --- Inventory (Rayyan): <Route path="/admin/inventory" element={<InventoryPage />} /> */}
+          <Route path="/admin/inventory" element={<InventoryPage />} /> {/* --- Inventory (Rayyan) */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
