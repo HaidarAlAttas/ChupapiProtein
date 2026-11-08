@@ -23,15 +23,11 @@ class Product extends Model
         'price' => 'decimal:2',
     ];
 
-<<<<<<< HEAD
     // Relationship: Belongs To Category
-=======
->>>>>>> origin/main
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
-<<<<<<< HEAD
 
     // Getters & Setters
     public function getNameAttribute($value): string
@@ -63,6 +59,4 @@ class Product extends Model
     {
         $this->attributes['price'] = (float) $value;
     }
-=======
->>>>>>> origin/main
 }

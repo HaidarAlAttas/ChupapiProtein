@@ -14,10 +14,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Relations\HasMany;
-=======
->>>>>>> origin/main
 
 class Category extends Model
 {
@@ -32,14 +29,10 @@ class Category extends Model
     ];
 
     // ------------------------------------------------------------ getters
-<<<<<<< HEAD
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
     }
-=======
-
->>>>>>> origin/main
     public function getId(): ?int
     {
         return $this->id;

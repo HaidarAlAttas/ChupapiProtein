@@ -167,7 +167,7 @@ class InventoryController extends Controller
         $productIdsWithStock = Inventory::pluck('product_id')->all();
 
         $options = Product::orderBy('name')->get(['id', 'name', 'brand'])
-            ->map(fn (Product $product) => [
+            ->map(fn ($product) => [
                 'id'        => $product->id,
                 'name'      => $product->name,
                 'brand'     => $product->brand,

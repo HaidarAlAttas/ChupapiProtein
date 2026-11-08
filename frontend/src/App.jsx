@@ -12,10 +12,7 @@ import NotFoundPage from './pages/not-found-page';
 import CustomerPage from './pages/customer-pages';
 import CategoryPage from './pages/category-page'; // --- Category (Haidar)
 // --- Product (Afif): import ProductPage from './pages/product-page';
-<<<<<<< HEAD
 import ProductPage from './pages/product-page';
-=======
->>>>>>> origin/main
 // --- Customer (Thayyib): import CustomerPage from './pages/customer-page';
 import InventoryPage from './pages/inventory-page'; // --- Inventory (Rayyan)
 
@@ -31,10 +28,7 @@ export default function App() {
             <NavLink to="/" end>Home</NavLink>
             <NavLink to="/admin/categories">Categories</NavLink> {/* --- Category (Haidar) */}
             {/* --- Product (Afif):      <NavLink to="/admin/products">Products</NavLink> */}
-<<<<<<< HEAD
             <NavLink to="/admin/products">Products</NavLink>
-=======
->>>>>>> origin/main
             <NavLink to="/admin/customers">Customers</NavLink>
             <NavLink to="/admin/inventory">Inventory</NavLink> {/* --- Inventory (Rayyan) */}
           </nav>
