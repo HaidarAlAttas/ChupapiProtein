@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\Route;
 
 // --- Project skeleton (Haidar) ---
@@ -23,17 +24,11 @@ Route::get('health', HealthController::class);
 
 // --- Category (Haidar) ---
 Route::get('categories/search', [CategoryController::class, 'search']);
-<<<<<<< HEAD
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::apiResource('categories', CategoryController::class)->where(['category' => '[0-9]+']);
 
 // --- Product (Afif) ---
 Route::apiResource('products', ProductController::class);
-=======
-Route::apiResource('categories', CategoryController::class)->where(['category' => '[0-9]+']);
-
-// --- Product (Afif) ---
->>>>>>> origin/main
 
 // --- Customer (Thayyib) ---
 Route::get('customers/search', [CustomerController::class, 'search']);
