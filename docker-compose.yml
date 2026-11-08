@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # Laravel Application Service
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: chupapiprotein-app
+    container_name: chupapi_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./backend:/var/www
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+    networks:
+      - chupapi-network
+
+  # PostgreSQL Database Service
+  postgres:
+    image: postgres:15-alpine
+    container_name: chupapi_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chupapiprotein_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - chupapi-network
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  chupapi-network:
+    driver: bridge

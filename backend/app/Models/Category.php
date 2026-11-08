@@ -28,7 +28,10 @@ class Category extends Model
     ];
 
     // ------------------------------------------------------------ getters
-
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
     public function getId(): ?int
     {
         return $this->id;

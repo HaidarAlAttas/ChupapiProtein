@@ -23,8 +23,40 @@ class Product extends Model
         'price' => 'decimal:2',
     ];
 
+    // Relationship: Belongs To Category
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    // Getters & Setters
+    public function getNameAttribute($value): string
+    {
+        return ucwords($value);
+    }
+
+    public function setNameAttribute($value): void
+    {
+        $this->attributes['name'] = trim($value);
+    }
+
+    public function getBrandAttribute($value): string
+    {
+        return ucwords($value);
+    }
+
+    public function setBrandAttribute($value): void
+    {
+        $this->attributes['brand'] = trim($value);
+    }
+
+    public function getPriceAttribute($value): float
+    {
+        return (float) $value;
+    }
+
+    public function setPriceAttribute($value): void
+    {
+        $this->attributes['price'] = (float) $value;
     }
 }
