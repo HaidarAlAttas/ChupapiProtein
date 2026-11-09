@@ -28,6 +28,7 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::apiResource('categories', CategoryController::class)->where(['category' => '[0-9]+']);
 
 // --- Product (Afif) ---
+Route::get('products/search', [ProductController::class, 'search']);
 Route::apiResource('products', ProductController::class);
 
 // --- Customer (Thayyib) ---

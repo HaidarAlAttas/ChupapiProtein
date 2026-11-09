@@ -12,6 +12,11 @@ class ProductController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        return $this->search($request);
+    }
+
+    public function search(Request $request): JsonResponse
+    {
         $query = Product::with('category');
 
         if ($request->filled('keyword')) {
