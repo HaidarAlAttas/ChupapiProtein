@@ -22,18 +22,30 @@ export default function ProductPage() {
   const [keyword, setKeyword] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  // Helper to safely extract array data whether Laravel returns a collection or paginator
+  const extractData = (response) => {
+    const data = response.data;
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.data)) return data.data;
+    return [];
+  };
 
   // Fetch all products and categories on mount
   const loadInitialData = async () => {
+    setLoading(true);
     try {
       const [catRes, prodRes] = await Promise.all([
         apiClient.get('/categories'),
         apiClient.get('/products')
       ]);
-      setCategories(catRes.data);
-      setProducts(prodRes.data);
+      setCategories(extractData(catRes));
+      setProducts(extractData(prodRes));
     } catch (error) {
       showError(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -54,23 +66,28 @@ export default function ProductPage() {
   // Search by keyword and optional category filter
   const handleSearch = async (event) => {
     event.preventDefault();
+    setLoading(true);
     try {
       const params = {};
       if (keyword) params.keyword = keyword;
       if (selectedCategory) params.category_id = selectedCategory;
 
       const response = await apiClient.get('/products', { params });
-      setProducts(response.data);
-      setMessage(response.data.length === 0 ? 'No products found.' : `Found ${response.data.length} product(s).`);
+      const resultList = extractData(response);
+      setProducts(resultList);
+      setMessage(resultList.length === 0 ? 'No products found.' : `Found ${resultList.length} product(s).`);
     } catch (error) {
       setProducts([]);
       showError(error);
+    } finally {
+      setLoading(false);
     }
   };
 
   // Create (POST) or edit (PUT) product
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setLoading(true);
     try {
       if (editingId) {
         const response = await apiClient.put(`/products/${editingId}`, form);
@@ -85,9 +102,11 @@ export default function ProductPage() {
       
       // Refresh list
       const res = await apiClient.get('/products');
-      setProducts(res.data);
+      setProducts(extractData(res));
     } catch (error) {
       showError(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -95,13 +114,14 @@ export default function ProductPage() {
   const startEdit = (product) => {
     setEditingId(product.id);
     setForm({
-      category_id: product.category_id,
-      name: product.name,
-      brand: product.brand,
-      price: product.price,
+      category_id: product.category_id ?? '',
+      name: product.name ?? '',
+      brand: product.brand ?? '',
+      price: product.price ?? '',
       description: product.description ?? '',
       image_url: product.image_url ?? '',
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Delete with detailed confirmation showing all required attributes
@@ -117,7 +137,7 @@ export default function ProductPage() {
       const response = await apiClient.delete(`/products/${product.id}`);
       setMessage(response.data.message ?? 'Product deleted successfully.');
       const res = await apiClient.get('/products');
-      setProducts(res.data);
+      setProducts(extractData(res));
     } catch (error) {
       showError(error);
     }
@@ -149,8 +169,8 @@ export default function ProductPage() {
         <textarea placeholder="Description" value={form.description} onChange={updateField('description')} className="border p-2 rounded md:col-span-2" />
 
         <div className="md:col-span-2 flex gap-2">
-          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-            {editingId ? 'Save changes' : 'Add product'}
+          <button type="submit" disabled={loading} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50">
+            {loading ? 'Processing...' : (editingId ? 'Save changes' : 'Add product')}
           </button>
           {editingId && (
             <button type="button" onClick={() => { setEditingId(null); setForm(emptyForm); }} className="bg-gray-400 text-white px-4 py-2 rounded">
@@ -161,8 +181,8 @@ export default function ProductPage() {
       </form>
 
       {/* Search & Filter Bar */}
-      <form onSubmit={handleSearch} className="mb-6 flex gap-4">
-        <input placeholder="Search by name or brand..." value={keyword} onChange={(e) => setKeyword(e.target.value)} className="border p-2 rounded flex-1" />
+      <form onSubmit={handleSearch} className="mb-6 flex gap-4 flex-wrap md:flex-nowrap">
+        <input placeholder="Search by name or brand..." value={keyword} onChange={(e) => setKeyword(e.target.value)} className="border p-2 rounded flex-1 min-w-[200px]" />
         <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="border p-2 rounded">
           <option value="">All Categories</option>
           {categories.map((cat) => (
@@ -182,6 +202,7 @@ export default function ProductPage() {
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-gray-100 border-b">
+              <th className="p-3">Image</th>
               <th className="p-3">Name</th>
               <th className="p-3">Brand</th>
               <th className="p-3">Category</th>
@@ -191,9 +212,20 @@ export default function ProductPage() {
             </tr>
           </thead>
           <tbody>
-            {products.length > 0 ? (
+            {loading && products.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="p-4 text-center text-gray-500">Loading products...</td>
+              </tr>
+            ) : products.length > 0 ? (
               products.map((product) => (
                 <tr key={product.id} className="border-b hover:bg-gray-50">
+                  <td className="p-3">
+                    {product.image_url ? (
+                      <img src={product.image_url} alt={product.name} className="w-12 h-12 object-cover rounded border" onError={(e) => { e.target.style.display = 'none'; }} />
+                    ) : (
+                      <div className="w-12 h-12 bg-gray-100 rounded border flex items-center justify-center text-xs text-gray-400">No img</div>
+                    )}
+                  </td>
                   <td className="p-3 font-medium">{product.name}</td>
                   <td className="p-3">{product.brand}</td>
                   <td className="p-3">{product.category?.name ?? 'N/A'}</td>
@@ -207,7 +239,7 @@ export default function ProductPage() {
               ))
             ) : (
               <tr>
-                <td colSpan="6" className="p-4 text-center text-gray-500">No products found.</td>
+                <td colSpan="7" className="p-4 text-center text-gray-500">No products found.</td>
               </tr>
             )}
           </tbody>
