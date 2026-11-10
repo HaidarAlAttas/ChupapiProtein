@@ -15,9 +15,9 @@ CSEB5223 Software Construction & Methods – Semester 1 2026/2027 – Group 01B
 
 | Part | Technology | Folder |
 |---|---|---|
-| Backend (REST API) | Laravel 13 (PHP 8.3+) | `backend/` |
+| Backend (REST API) | Laravel 13 (PHP 8.4.1+) | `backend/` |
 | Frontend | React + Vite | `frontend/` |
-| Database | PostgreSQL | – |
+| Database | PostgreSQL (runs in Docker) | `backend/docker-compose.yml` |
 | Version control | Git & GitHub (feature branches + pull requests) | – |
 
 ```
@@ -32,10 +32,12 @@ ChupapiProtein/
 
 ### 1. Install the tools
 
-- **PHP 8.3 or newer** and **Composer** – check with `php -v` and `composer -V`
+- **PHP 8.4.1 or newer** and **Composer** – check with `php -v` and `composer -V`
   (macOS: `brew install php composer`; Windows: install from php.net and getcomposer.org)
 - **Node.js** (LTS) – check with `node -v`
-- **PostgreSQL** (with pgAdmin if you want a GUI) – make sure the PHP `pdo_pgsql` extension is enabled
+- **Docker Desktop** (recommended, runs the database for you) – or PostgreSQL installed yourself
+- The PHP `pdo_pgsql` extension enabled (check with `php -m | grep pgsql`)
+- pgAdmin (optional) if you want to look inside the database
 - **Git**, and accept the GitHub collaborator invite for this repository
 
 Tell Git who you are, using the **same email as your GitHub account** so your commits count as yours:
@@ -52,29 +54,52 @@ git clone https://github.com/HaidarAlAttas/ChupapiProtein.git
 cd ChupapiProtein
 ```
 
-### 3. Create the database
+### 3. Start the database
 
-In pgAdmin (or `psql`), create an empty database named **`chupapi_protein`**.
+**Option A – Docker (recommended).** Open Docker Desktop, then:
+
+```bash
+cd backend
+cp .env.example .env          # Windows: copy .env.example .env
+docker compose up -d          # starts PostgreSQL in the background
+docker compose ps             # wait until STATUS says "healthy"
+```
+
+Docker creates the `ChupapiProtein` database and the `chupapi` user from the `DB_*` values in `backend/.env`.
+If PostgreSQL is already installed on your laptop, set `DB_PORT=5433` in `backend/.env` first, so the two do not clash.
+
+| Command (in `backend/`) | What it does |
+|---|---|
+| `docker compose up -d` | Start the database |
+| `docker compose stop` | Stop it (data is kept) |
+| `docker compose down -v` | Delete it and all data, for a completely fresh database |
+| `docker compose exec postgres psql -U chupapi -d ChupapiProtein` | Open a SQL prompt inside the database |
+
+To look inside with pgAdmin: host `127.0.0.1`, the `DB_PORT` from `.env`, user `chupapi`, password `chupapi_secret`.
+
+**Option B – PostgreSQL installed on your laptop.** Create an empty database named **`ChupapiProtein`**,
+then put your own PostgreSQL login in `DB_USERNAME` / `DB_PASSWORD` in `backend/.env`.
+
+> The name has capital letters, so in plain SQL write it in double quotes: `"ChupapiProtein"`.
 
 ### 4. Run the backend (Laravel API)
 
 ```bash
 cd backend
 composer install
-cp .env.example .env          # Windows: copy .env.example .env
+cp .env.example .env          # skip if you already created .env in step 3
 php artisan key:generate
+php artisan migrate --seed    # creates all tables and loads the sample data
+php artisan serve             # http://127.0.0.1:8000 – keep this window open
 ```
 
-Open `backend/.env` and set `DB_USERNAME` / `DB_PASSWORD` to your own PostgreSQL login, then:
-
-```bash
-php artisan migrate
-php artisan serve             # http://127.0.0.1:8000
-```
+After pulling teammates' work, run `php artisan migrate` again to add their new tables.
 
 Check it works: open <http://127.0.0.1:8000/api/health> – you should see `"connected": true`.
 
 ### 5. Run the frontend (React), in a second terminal
+
+Keep `php artisan serve` running in the first window – React needs it.
 
 ```bash
 cd frontend
@@ -128,6 +153,24 @@ Every file starts with a short comment saying what it does and who wrote it.
 | Customer | Thayyib | `/api/customers` | `/admin/customers` |
 | Inventory | Rayyan | `/api/inventories` | `/admin/inventory` |
 
+### Category module (Haidar) – UC-10 Manage Product Categories
+
+Admins group products into categories such as Protein Powders, Pre-Workout and Mass Gainers.
+
+| Function | How it works |
+|---|---|
+| Create | "Add a category" form (name required, description optional) → `POST /api/categories`; the new row is highlighted in the table |
+| Search | Keyword matched against the name or description (not case-sensitive), or the exact ID → `GET /api/categories/search?keyword=protein`; shows "No category found matching …" when nothing matches |
+| Edit | Edit button loads the category into the form → `PUT /api/categories/{id}`; a Before / After table shows what changed |
+| Delete | Delete button shows every attribute in a confirm box → `DELETE /api/categories/{id}` |
+| Display | Table of all categories sorted by name → `GET /api/categories`, reloaded after every create, edit and delete |
+
+- Table `categories`: `name` (unique, up to 100 characters), `description` (optional, up to 500), `created_at`, `updated_at`.
+- `Category` model: getters and setters for the class diagram attributes, and a `matching()` search scope that holds the search criteria.
+- Validation (`CategoryRequest`): name required and unique; clear messages such as "A category with this name already exists."; an unknown ID returns "Category with ID … not found."
+- Sample data: the six store categories – `php artisan db:seed --class=CategorySeeder`
+- Tests: `php artisan test --filter=CategoryApiTest`
+
 ### Inventory module (Rayyan) – UC-11 Manage Inventory Levels
 
 Admins keep track of how many units of each product are in stock. A product counts as
@@ -155,4 +198,9 @@ Admins keep track of how many units of each product are in stock. A product coun
 | `could not find driver` | Enable `pdo_pgsql` and `pgsql` in `php.ini`, then restart the terminal |
 | Health check says database not connected | Check `DB_*` values in `backend/.env` and that PostgreSQL is running |
 | React page says "Cannot reach the API" | Run `php artisan serve` in `backend/` |
+| `Your Composer dependencies require a PHP version ">= 8.4.1"` | Update PHP (macOS: `brew upgrade php`) |
+| `relation "sessions" does not exist` (or any missing table) | Run `php artisan migrate` |
+| `port is already allocated` when starting Docker | PostgreSQL is already running on your laptop: set `DB_PORT=5433` in `backend/.env`, then `docker compose up -d` again |
+| `password authentication failed` with Docker | The database was first created with other settings: `docker compose down -v`, then `docker compose up -d` and `php artisan migrate --seed` |
+| Error `Failed opening required '/index.php'` | You switched branches while `php artisan serve` was running – stop it (Ctrl+C) and start it again |
 | React says "Cannot reach the API" but `/api/health` works | Stop and restart `npm run dev` (it forwards `/api` to Laravel, see `frontend/vite.config.js`) |

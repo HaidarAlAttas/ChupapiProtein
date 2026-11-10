@@ -1,0 +1,37 @@
+# docker-compose.yml – runs PostgreSQL for ChupapiProtein in Docker.
+#
+# The database name, username, password and port are read from backend/.env
+# (DB_DATABASE, DB_USERNAME, DB_PASSWORD, DB_PORT), so Laravel and Docker always match.
+#
+#   docker compose up -d     start the database (in the background)
+#   docker compose ps        check it is running ("healthy")
+#   docker compose stop      stop it (data is kept)
+#   docker compose down -v   delete the container AND all data (fresh start)
+#
+# Author: Syed Muhammad Haidar
+
+name: chupapiprotein
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: chupapi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-ChupapiProtein}
+      POSTGRES_USER: ${DB_USERNAME:-chupapi}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env before starting Docker}
+      TZ: Asia/Kuala_Lumpur
+    ports:
+      # your laptop's port : port inside the container
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - chupapi-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  chupapi-postgres-data:
