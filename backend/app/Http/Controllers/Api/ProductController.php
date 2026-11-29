@@ -17,13 +17,19 @@ class ProductController extends Controller
 
     public function search(Request $request): JsonResponse
     {
-        $query = Product::with('category');
+        // Validate query parameters before they reach the database query.
+        $request->validate([
+            'keyword' => ['nullable', 'string', 'max:100'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+        ]);
+
+        $query = Product::with(['category', 'inventory']);
 
         if ($request->filled('keyword')) {
-            $keyword = $request->query('keyword');
+            $keyword = mb_strtolower(trim((string) $request->query('keyword')));
             $query->where(function ($q) use ($keyword) {
-                $q->where('name', 'ILIKE', "%{$keyword}%")
-                  ->orWhere('brand', 'ILIKE', "%{$keyword}%");
+                $q->whereRaw('LOWER(name) LIKE ?', ["%{$keyword}%"])
+                  ->orWhereRaw('LOWER(brand) LIKE ?', ["%{$keyword}%"]);
             });
         }
 
@@ -40,19 +46,19 @@ class ProductController extends Controller
     {
         $product = Product::create($request->validated());
 
-        return response()->json($product->load('category'), 201);
+        return response()->json($product->load(['category', 'inventory']), 201);
     }
 
     public function show(Product $product): JsonResponse
     {
-        return response()->json($product->load('category'));
+        return response()->json($product->load(['category', 'inventory']));
     }
 
     public function update(ProductRequest $request, Product $product): JsonResponse
     {
         $product->update($request->validated());
 
-        return response()->json($product->load('category'));
+        return response()->json($product->load(['category', 'inventory']));
     }
 
     public function destroy(Product $product): JsonResponse
