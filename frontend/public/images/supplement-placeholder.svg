@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="ChupapiProtein supplement placeholder">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#20233a"/><stop offset="1" stop-color="#41465f"/></linearGradient></defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <rect x="205" y="135" width="190" height="330" rx="26" fill="#f5f6f8"/>
+  <rect x="225" y="105" width="150" height="48" rx="10" fill="#e63946"/>
+  <rect x="228" y="235" width="144" height="116" rx="8" fill="#22263c"/>
+  <text x="300" y="279" fill="#ffffff" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700">CHUPAPI</text>
+  <text x="300" y="315" fill="#ff6873" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700">PROTEIN</text>
+  <text x="300" y="393" fill="#41465f" text-anchor="middle" font-family="Arial,sans-serif" font-size="19">SUPPLEMENT</text>
+</svg>

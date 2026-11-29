@@ -204,3 +204,93 @@ Admins keep track of how many units of each product are in stock. A product coun
 | `password authentication failed` with Docker | The database was first created with other settings: `docker compose down -v`, then `docker compose up -d` and `php artisan migrate --seed` |
 | Error `Failed opening required '/index.php'` | You switched branches while `php artisan serve` was running – stop it (Ctrl+C) and start it again |
 | React says "Cannot reach the API" but `/api/health` works | Stop and restart `npm run dev` (it forwards `/api` to Laravel, see `frontend/vite.config.js`) |
+
+## Customer Storefront, Authentication and Middleware (Lab 7 & 8)
+
+The customer-facing storefront is implemented separately from the existing admin pages.
+Both roles use Laravel Sanctum personal access tokens. The browser stores the returned token
+for the current demo session and sends it as a Bearer token to the API.
+
+### Account roles
+
+- `customer` accounts are created through `POST /api/auth/register`. The API always assigns
+  the `customer` role; a client cannot register itself as an administrator.
+- `admin` accounts are created locally through `AdminSeeder`. Configure `ADMIN_NAME`,
+  `ADMIN_EMAIL` and a private `ADMIN_PASSWORD` in `backend/.env` before running the seeder.
+  Do not commit your real `.env` file or administrator password.
+- `EnsureUserRole` is registered as the `role` middleware alias in `bootstrap/app.php`.
+  Protected admin routes require `auth:sanctum` and `role:admin`; storefront routes require
+  `auth:sanctum` and `role:customer`.
+
+After copying `.env.example` to `.env`, make sure `APP_URL` matches your Laravel server address,
+set the administrator credentials and run:
+
+```bash
+cd backend
+php artisan migrate --seed
+```
+
+### Customer workflow
+
+| Feature | API | Description |
+|---|---|---|
+| Register | `POST /api/auth/register` | Creates a customer account and issues a token |
+| Login / logout | `POST /api/auth/login`, `POST /api/auth/logout` | Verifies credentials and revokes the current token |
+| Current user | `GET /api/auth/me` | Returns the authenticated account |
+| Catalogue categories | `GET /api/catalogue/categories` | Lists categories for signed-in customers |
+| Catalogue products | `GET /api/catalogue/products` | Lists products; accepts `keyword` and `category_id` filters |
+| Product detail | `GET /api/catalogue/products/{id}` | Returns product image URL, description, price, category and stock |
+| Cart | `GET /api/cart`, `POST /api/cart/items` | Lists cart contents and adds product quantities |
+| Cart update/remove | `PUT /api/cart/items/{id}`, `DELETE /api/cart/items/{id}` | Changes or removes a cart line owned by the current customer |
+| Checkout | `POST /api/checkout` | Creates a pending order and demo payment after validating available stock |
+| Demo payment | `POST /api/orders/{id}/pay` | Simulates payment success and deducts stock only once |
+| Order history | `GET /api/orders` | Lists only the current customer's orders |
+
+The sample catalogue uses the real product photos already stored in `backend/public/images/products/`.
+The Product model converts local `/images/...` paths into backend URLs using `APP_URL`; make sure
+`APP_URL` in `backend/.env` matches the Laravel server address used by the browser.
+
+The checkout request accepts `shipping_address` and `payment_method: demo_card`. This is a
+coursework simulation only: it does not contact a bank or collect real card details. The server
+calculates all totals from database prices; totals supplied by the browser are never trusted.
+Stock is checked during cart updates, checkout and payment. Payment uses a database transaction,
+and repeated payment requests do not deduct inventory a second time.
+
+### Middleware and defensive programming
+
+- `auth:sanctum` rejects requests without a valid token (HTTP 401).
+- `role:admin` and `role:customer` reject authenticated accounts with the wrong role (HTTP 403).
+- Login and registration are rate-limited with `throttle:5,1`; checkout and payment use `throttle:10,1`.
+- Registration, cart updates, checkout and payment validate inputs on the server.
+- Cart and order lookups are scoped to the signed-in customer to prevent access to another account's data.
+- Customer deletion revokes all of that account's personal access tokens before removing the user.
+
+## Automated Testing (Lab 9)
+
+Run the full Laravel test suite from `backend/`:
+
+```bash
+php artisan test
+```
+
+Run an individual module or scenario suite:
+
+```bash
+php artisan test --filter=CategoryApiTest
+php artisan test --filter=ProductApiTest
+php artisan test --filter=CustomerApiTest
+php artisan test --filter=InventoryApiTest
+php artisan test --filter=AuthApiTest
+php artisan test --filter=StorefrontSystemTest
+php artisan test --filter=ModuleModelTest
+```
+
+`CategoryApiTest`, `ProductApiTest`, `CustomerApiTest` and `InventoryApiTest` exercise the
+admin-side modules. `ModuleModelTest` contains isolated model checks. `AuthApiTest` covers
+login, registration, token revocation and role middleware. `StorefrontSystemTest` contains the
+three end-to-end coursework scenarios and two integration checks (category/product/catalogue;
+cart/checkout/payment/inventory).
+
+The test environment uses the in-memory SQLite database configured in `phpunit.xml`. Enable the
+PHP `pdo_sqlite` extension on the computer running tests. No live PostgreSQL data is modified
+by `php artisan test`.

@@ -27,6 +27,8 @@ class DatabaseSeeder extends Seeder
         $this->call(CategorySeeder::class); // Category (Haidar)
         $this->call(ProductSeeder::class); // Product (Afif)
         $this->call(InventorySeeder::class); // Inventory (Rayyan) – keep below the Product seeder line
+        $this->call(CustomerSeeder::class); // Sample customer accounts for storefront testing
+        $this->call(AdminSeeder::class); // Creates an admin only when ADMIN_* variables are configured
 
     }
 }

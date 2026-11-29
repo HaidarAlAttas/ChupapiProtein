@@ -34,6 +34,7 @@ class CategoryController extends Controller
     /** Search: find categories by keyword; 404 with a "not found" message when nothing matches. */
     public function search(Request $request): JsonResponse
     {
+        $request->validate(['keyword' => ['required', 'string', 'max:100']]);
         $keyword = trim((string) $request->query('keyword', ''));
 
         if ($keyword === '') {

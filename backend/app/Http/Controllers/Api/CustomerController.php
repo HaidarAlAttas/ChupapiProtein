@@ -21,13 +21,14 @@ class CustomerController extends Controller
 
     public function search(Request $request)
     {
-        $keyword = trim($request->query('keyword', ''));
+        $request->validate(['keyword' => ['required', 'string', 'max:100']]);
+        $keyword = mb_strtolower(trim((string) $request->query('keyword', '')));
 
         $results = User::where('role', 'customer')
             ->where(function ($q) use ($keyword) {
-                $q->where('name', 'ILIKE', "%{$keyword}%")
-                  ->orWhere('email', 'ILIKE', "%{$keyword}%")
-                  ->orWhere('phone', 'ILIKE', "%{$keyword}%");
+                $q->whereRaw('LOWER(name) LIKE ?', ["%{$keyword}%"])
+                  ->orWhereRaw('LOWER(email) LIKE ?', ["%{$keyword}%"])
+                  ->orWhereRaw('LOWER(phone) LIKE ?', ["%{$keyword}%"]);
             })
             ->orderBy('name')
             ->get();
@@ -105,6 +106,8 @@ class CustomerController extends Controller
         abort_if($customer->role !== 'customer', 404, 'Customer not found.');
 
         $name = $customer->name;
+        // Revoke any active personal access tokens before deleting the account.
+        $customer->tokens()->delete();
         $customer->delete();
 
         return response()->json(['message' => "Customer \"{$name}\" deleted."]);
