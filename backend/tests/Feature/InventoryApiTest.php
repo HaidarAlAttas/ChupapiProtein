@@ -10,6 +10,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\User;
 use App\Models\Inventory;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,6 +19,13 @@ use Tests\TestCase;
 class InventoryApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin, 'sanctum');
+    }
 
     /** Make a product to attach stock to. */
     private function makeProduct(string $name, string $brand = 'USN'): Product
